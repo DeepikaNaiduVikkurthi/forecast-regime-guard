@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>forecast-regime-guard Interactive Explorer</title>
+  <style>
+    :root {
+      --bg: #0b1220; --card: #132238; --text: #f1f5f9;
+      --muted: #94a3b8; --accent: #fb923c; --danger: #f87171; --ok: #34d399;
+      --border: #243b55;
+    }
+    body {
+      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.5;
+    }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 32px 20px 64px; }
+    h1 { margin: 0 0 8px; font-size: 2rem; color: var(--accent); }
+    .sub { color: var(--muted); margin-bottom: 24px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 28px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    .k { font-size: 0.85rem; color: var(--muted); }
+    .v { font-size: 1.5rem; font-weight: 700; margin-top: 4px; }
+    .v.bad { color: var(--danger); }
+    .v.good { color: var(--ok); }
+    .tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+    button {
+      background: #1e293b; color: var(--text); border: 1px solid var(--border);
+      padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: 600;
+    }
+    button.active { background: var(--accent); color: #0b1220; border-color: var(--accent); }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); font-size: 0.92rem; }
+    th { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>forecast-regime-guard</h1>
+    <p class="sub">Zero-CDN interactive explorer backed directly by committed experiment receipts.</p>
+    <div class="grid" id="kpis"></div>
+    <div class="tabs">
+      <button class="active" onclick="showTab('audit', this)">1. Leakage &amp; Censorship</button>
+      <button onclick="showTab('regimes', this)">2. Regime Slices</button>
+      <button onclick="showTab('severity', this)">3. Stockout Severity Sweep</button>
+    </div>
+    <div class="card" id="panel"></div>
+  </div>
+  <script>
+    const DATA = __EMBEDDED_DATA__;
+    const m = DATA.metrics;
+    document.getElementById("kpis").innerHTML = [
+      ["Leakage Understatement", m.leakage_ratio + "x", "bad"],
+      ["True WMAPE Cut", m.naive_true_wmape_pct + "% -> " + m.aware_true_wmape_pct + "%", "good"],
+      ["Observed Sales Paradox", "+" + m.obs_paradox_pp + " pp", "bad"],
+      ["Recovered Lost Units", m.recovered_units.toLocaleString(), "good"],
+      ["Verified Suite", m.tests_total + " tests | " + m.coverage_line_pct + "%", "good"]
+    ].map(([k, v, cls]) => `<div class="card"><div class="k">${k}</div><div class="v ${cls}">${v}</div></div>`).join("");
+
+    function showTab(name, btn) {
+      document.querySelectorAll(".tabs button").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      const el = document.getElementById("panel");
+      if (name === "audit") {
+        const rows = Object.entries(DATA.exp1.modes).map(([k, s]) =>
+          `<tr><td>${k}</td><td>${s.observed_wmape_pct}%</td><td>${s.true_wmape_pct}%</td><td>${s.true_bias_pct}%</td><td>${s.true_rmse}</td><td>${s.underforecast_units.toLocaleString()}</td></tr>`
+        ).join("");
+        el.innerHTML = `<h2>Backtest Modes (3,744 SKU-Weeks, 27.16% Stockout Rate)</h2><table><thead><tr><th>Mode</th><th>Obs WMAPE</th><th>True WMAPE</th><th>True Bias</th><th>True RMSE</th><th>Under-Fcst Units</th></tr></thead><tbody>${rows}</tbody></table>`;
+      } else if (name === "regimes") {
+        const rows = DATA.exp2.regimes.map(r =>
+          `<tr><td>${r.regime}</td><td>${r.leaky_kfold_eval.observed_wmape_pct}%</td><td>${r.naive_rolling_censored.true_wmape_pct}%</td><td>${r.censorship_aware_rolling.true_wmape_pct}%</td><td>${r.naive_rolling_censored.true_bias_pct}%</td><td>${r.censorship_aware_rolling.true_bias_pct}%</td></tr>`
+        ).join("");
+        el.innerHTML = `<h2>Operational Regime Slice Breakdown</h2><table><thead><tr><th>Regime</th><th>Leaky Obs</th><th>Naive True</th><th>Aware True</th><th>Naive Bias</th><th>Aware Bias</th></tr></thead><tbody>${rows}</tbody></table>`;
+      } else {
+        const rows = DATA.exp3.sweep.map(r =>
+          `<tr><td>${r.stockout_cap_ratio}</td><td>${r.stockout_rate_pct}%</td><td>${r.naive_true_wmape_pct}%</td><td>${r.naive_true_bias_pct}%</td><td>${r.aware_true_wmape_pct}%</td><td>${r.aware_true_bias_pct}%</td></tr>`
+        ).join("");
+        el.innerHTML = `<h2>Inventory Stockout Severity Sweep</h2><table><thead><tr><th>Cap Ratio</th><th>Stockout Rate</th><th>Naive True WMAPE</th><th>Naive Bias</th><th>Aware True WMAPE</th><th>Aware Bias</th></tr></thead><tbody>${rows}</tbody></table>`;
+      }
+    }
+    showTab("audit");
+  </script>
+</body>
+</html>

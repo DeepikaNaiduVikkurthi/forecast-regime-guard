@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>forecast-regime-guard Interactive Explorer</title>
+  <style>
+    :root {
+      --bg: #0b1220; --card: #132238; --text: #f1f5f9;
+      --muted: #94a3b8; --accent: #fb923c; --danger: #f87171; --ok: #34d399;
+      --border: #243b55;
+    }
+    body {
+      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.5;
+    }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 32px 20px 64px; }
+    h1 { margin: 0 0 8px; font-size: 2rem; color: var(--accent); }
+    .sub { color: var(--muted); margin-bottom: 24px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 28px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    .k { font-size: 0.85rem; color: var(--muted); }
+    .v { font-size: 1.5rem; font-weight: 700; margin-top: 4px; }
+    .v.bad { color: var(--danger); }
+    .v.good { color: var(--ok); }
+    .tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+    button {
+      background: #1e293b; color: var(--text); border: 1px solid var(--border);
+      padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: 600;
+    }
+    button.active { background: var(--accent); color: #0b1220; border-color: var(--accent); }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); font-size: 0.92rem; }
+    th { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>forecast-regime-guard</h1>
+    <p class="sub">Zero-CDN interactive explorer backed directly by committed experiment receipts.</p>
+    <div class="grid" id="kpis"></div>
+    <div class="tabs">
+      <button class="active" onclick="showTab('audit', this)">1. Leakage &amp; Censorship</button>
+      <button onclick="showTab('regimes', this)">2. Regime Slices</button>
+      <button onclick="showTab('severity', this)">3. Stockout Severity Sweep</button>
+    </div>
+    <div class="card" id="panel"></div>
+  </div>
+  <script>
+    const DATA = {"metrics": {"tests_total": 72, "coverage_line_pct": 100.0, "total_rows": 3744, "stockout_rate_pct": 27.16, "leaky_obs_wmape_pct": 3.85, "naive_obs_wmape_pct": 10.08, "naive_true_wmape_pct": 14.53, "naive_true_bias_pct": -9.66, "aware_obs_wmape_pct": 10.91, "aware_true_wmape_pct": 12.14, "aware_true_bias_pct": -5.0, "leakage_ratio": 3.77, "obs_paradox_pp": 0.83, "true_improve_pp": 2.39, "recovered_units": 29425.9, "stockout_leaky_obs_wmape": 2.75, "stockout_naive_true_wmape": 19.5, "stockout_aware_true_wmape": 13.3, "post_shift_naive_bias": -7.31, "sev070_naive_true_wmape": 23.37, "sev070_aware_true_wmape": 15.67}, "exp1": {"experiment": "exp1_leakage_and_censorship_audit", "seed": 42, "num_skus": 24, "num_weeks": 156, "total_rows": 3744, "stockout_rate_pct": 27.16, "leakage_understatement_ratio": 3.77, "observed_wmape_paradox_delta_pp": 0.83, "true_wmape_improvement_pp": 2.39, "recovered_underforecast_units": 29425.9, "modes": {"leaky_kfold_eval": {"sku_weeks": 2304, "observed_wmape_pct": 3.85, "true_wmape_pct": 8.63, "true_rmse": 52.46, "true_bias_pct": -5.44, "underforecast_units": 58780.0}, "naive_rolling_censored": {"sku_weeks": 2304, "observed_wmape_pct": 10.08, "true_wmape_pct": 14.53, "true_rmse": 72.59, "true_bias_pct": -9.66, "underforecast_units": 101029.8}, "censorship_aware_rolling": {"sku_weeks": 2304, "observed_wmape_pct": 10.91, "true_wmape_pct": 12.14, "true_rmse": 59.46, "true_bias_pct": -5.0, "underforecast_units": 71603.9}}}, "exp2": {"experiment": "exp2_regime_slice_breakdown", "seed": 42, "regimes": [{"regime": "calm_pre_shift", "leaky_kfold_eval": {"sku_weeks": 852, "observed_wmape_pct": 4.94, "true_wmape_pct": 4.94, "true_bias_pct": 2.02}, "naive_rolling_censored": {"sku_weeks": 852, "observed_wmape_pct": 12.08, "true_wmape_pct": 12.08, "true_bias_pct": 2.3}, "censorship_aware_rolling": {"sku_weeks": 852, "observed_wmape_pct": 12.38, "true_wmape_pct": 12.38, "true_bias_pct": 3.86}}, {"regime": "promo_weeks", "leaky_kfold_eval": {"sku_weeks": 22, "observed_wmape_pct": 7.92, "true_wmape_pct": 7.92, "true_bias_pct": -5.84}, "naive_rolling_censored": {"sku_weeks": 22, "observed_wmape_pct": 9.06, "true_wmape_pct": 9.06, "true_bias_pct": -4.89}, "censorship_aware_rolling": {"sku_weeks": 22, "observed_wmape_pct": 11.5, "true_wmape_pct": 11.5, "true_bias_pct": 1.58}}, {"regime": "post_shift_regime", "leaky_kfold_eval": {"sku_weeks": 686, "observed_wmape_pct": 4.06, "true_wmape_pct": 4.06, "true_bias_pct": 0.05}, "naive_rolling_censored": {"sku_weeks": 686, "observed_wmape_pct": 9.73, "true_wmape_pct": 9.73, "true_bias_pct": -7.31}, "censorship_aware_rolling": {"sku_weeks": 686, "observed_wmape_pct": 10.19, "true_wmape_pct": 10.19, "true_bias_pct": -4.18}}, {"regime": "stockout_weeks", "leaky_kfold_eval": {"sku_weeks": 744, "observed_wmape_pct": 2.75, "true_wmape_pct": 14.21, "true_bias_pct": -14.2}, "naive_rolling_censored": {"sku_weeks": 744, "observed_wmape_pct": 8.81, "true_wmape_pct": 19.5, "true_bias_pct": -19.45}, "censorship_aware_rolling": {"sku_weeks": 744, "observed_wmape_pct": 10.31, "true_wmape_pct": 13.3, "true_bias_pct": -11.7}}]}, "exp3": {"experiment": "exp3_stockout_severity_sweep", "seed": 42, "sweep": [{"stockout_cap_ratio": 1.6, "stockout_rate_pct": 0.0, "naive_true_wmape_pct": 11.82, "naive_true_bias_pct": -6.56, "aware_true_wmape_pct": 11.82, "aware_true_bias_pct": -6.56, "aware_obs_wmape_pct": 11.82}, {"stockout_cap_ratio": 1.15, "stockout_rate_pct": 3.29, "naive_true_wmape_pct": 12.04, "naive_true_bias_pct": -6.77, "aware_true_wmape_pct": 11.55, "aware_true_bias_pct": -6.15, "aware_obs_wmape_pct": 11.26}, {"stockout_cap_ratio": 1.0, "stockout_rate_pct": 10.18, "naive_true_wmape_pct": 12.81, "naive_true_bias_pct": -7.5, "aware_true_wmape_pct": 11.59, "aware_true_bias_pct": -5.73, "aware_obs_wmape_pct": 10.98}, {"stockout_cap_ratio": 0.88, "stockout_rate_pct": 27.16, "naive_true_wmape_pct": 14.53, "naive_true_bias_pct": -9.66, "aware_true_wmape_pct": 12.14, "aware_true_bias_pct": -5.0, "aware_obs_wmape_pct": 10.91}, {"stockout_cap_ratio": 0.78, "stockout_rate_pct": 53.93, "naive_true_wmape_pct": 18.26, "naive_true_bias_pct": -14.72, "aware_true_wmape_pct": 13.3, "aware_true_bias_pct": -4.89, "aware_obs_wmape_pct": 12.71}, {"stockout_cap_ratio": 0.7, "stockout_rate_pct": 77.43, "naive_true_wmape_pct": 23.37, "naive_true_bias_pct": -21.35, "aware_true_wmape_pct": 15.67, "aware_true_bias_pct": -9.56, "aware_obs_wmape_pct": 13.16}]}};
+    const m = DATA.metrics;
+    document.getElementById("kpis").innerHTML = [
+      ["Leakage Understatement", m.leakage_ratio + "x", "bad"],
+      ["True WMAPE Cut", m.naive_true_wmape_pct + "% -> " + m.aware_true_wmape_pct + "%", "good"],
+      ["Observed Sales Paradox", "+" + m.obs_paradox_pp + " pp", "bad"],
+      ["Recovered Lost Units", m.recovered_units.toLocaleString(), "good"],
+      ["Verified Suite", m.tests_total + " tests | " + m.coverage_line_pct + "%", "good"]
+    ].map(([k, v, cls]) => `<div class="card"><div class="k">${k}</div><div class="v ${cls}">${v}</div></div>`).join("");
+
+    function showTab(name, btn) {
+      document.querySelectorAll(".tabs button").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      const el = document.getElementById("panel");
+      if (name === "audit") {
+        const rows = Object.entries(DATA.exp1.modes).map(([k, s]) =>
+          `<tr><td>${k}</td><td>${s.observed_wmape_pct}%</td><td>${s.true_wmape_pct}%</td><td>${s.true_bias_pct}%</td><td>${s.true_rmse}</td><td>${s.underforecast_units.toLocaleString()}</td></tr>`
+        ).join("");
+        el.innerHTML = `<h2>Backtest Modes (3,744 SKU-Weeks, 27.16% Stockout Rate)</h2><table><thead><tr><th>Mode</th><th>Obs WMAPE</th><th>True WMAPE</th><th>True Bias</th><th>True RMSE</th><th>Under-Fcst Units</th></tr></thead><tbody>${rows}</tbody></table>`;
+      } else if (name === "regimes") {
+        const rows = DATA.exp2.regimes.map(r =>
+          `<tr><td>${r.regime}</td><td>${r.leaky_kfold_eval.observed_wmape_pct}%</td><td>${r.naive_rolling_censored.true_wmape_pct}%</td><td>${r.censorship_aware_rolling.true_wmape_pct}%</td><td>${r.naive_rolling_censored.true_bias_pct}%</td><td>${r.censorship_aware_rolling.true_bias_pct}%</td></tr>`
+        ).join("");
+        el.innerHTML = `<h2>Operational Regime Slice Breakdown</h2><table><thead><tr><th>Regime</th><th>Leaky Obs</th><th>Naive True</th><th>Aware True</th><th>Naive Bias</th><th>Aware Bias</th></tr></thead><tbody>${rows}</tbody></table>`;
+      } else {
+        const rows = DATA.exp3.sweep.map(r =>
+          `<tr><td>${r.stockout_cap_ratio}</td><td>${r.stockout_rate_pct}%</td><td>${r.naive_true_wmape_pct}%</td><td>${r.naive_true_bias_pct}%</td><td>${r.aware_true_wmape_pct}%</td><td>${r.aware_true_bias_pct}%</td></tr>`
+        ).join("");
+        el.innerHTML = `<h2>Inventory Stockout Severity Sweep</h2><table><thead><tr><th>Cap Ratio</th><th>Stockout Rate</th><th>Naive True WMAPE</th><th>Naive Bias</th><th>Aware True WMAPE</th><th>Aware Bias</th></tr></thead><tbody>${rows}</tbody></table>`;
+      }
+    }
+    showTab("audit");
+  </script>
+</body>
+</html>
