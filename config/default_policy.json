@@ -1,0 +1,16 @@
+{
+  "seed": 42,
+  "panel": {
+    "num_skus": 24,
+    "num_weeks": 156,
+    "regime_shift_week": 104,
+    "regime_lift_pct": 0.28,
+    "stockout_cap_ratio": 0.88
+  },
+  "backtest": {
+    "min_train_weeks": 60,
+    "eval_step_weeks": 12,
+    "ridge_alpha": 1.5,
+    "max_allowed_true_wmape_pct": 14.0
+  }
+}
