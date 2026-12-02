@@ -75,8 +75,12 @@ def impute_censored_training_series(rows: tuple[SkuWeekRow, ...], up_to_week: in
     seasonal uplift ratios, lifting stockout-capped sales toward uncensored demand.
     """
     hist = rows[:up_to_week]
-    uncensored_base = [r.observed_sales for r in hist if r.stockout_flag == 0 and r.promo_flag == 0]
-    uncensored_promo = [r.observed_sales for r in hist if r.stockout_flag == 0 and r.promo_flag == 1]
+    uncensored_base = [
+        r.observed_sales for r in hist if r.stockout_flag == 0 and r.promo_flag == 0
+    ]
+    uncensored_promo = [
+        r.observed_sales for r in hist if r.stockout_flag == 0 and r.promo_flag == 1
+    ]
 
     base_mean = sum(uncensored_base) / len(uncensored_base) if uncensored_base else 100.0
     promo_ratio = (
