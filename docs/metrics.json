@@ -1,0 +1,98 @@
+{
+  "metrics": {
+    "tests_total": 72,
+    "coverage_line_pct": 100.0,
+    "total_rows": 3744,
+    "stockout_rate_pct": 27.16,
+    "leaky_obs_wmape_pct": 3.85,
+    "naive_obs_wmape_pct": 10.08,
+    "naive_true_wmape_pct": 14.53,
+    "naive_true_bias_pct": -9.66,
+    "aware_obs_wmape_pct": 10.91,
+    "aware_true_wmape_pct": 12.14,
+    "aware_true_bias_pct": -5.0,
+    "leakage_ratio": 3.77,
+    "obs_paradox_pp": 0.83,
+    "true_improve_pp": 2.39,
+    "recovered_units": 29425.9,
+    "stockout_leaky_obs_wmape": 2.75,
+    "stockout_naive_true_wmape": 19.5,
+    "stockout_aware_true_wmape": 13.3,
+    "post_shift_naive_bias": -7.31,
+    "sev070_naive_true_wmape": 23.37,
+    "sev070_aware_true_wmape": 15.67
+  },
+  "anchors": {
+    "tests_total": [
+      "{} tests"
+    ],
+    "coverage_line_pct": [
+      "{}% line coverage"
+    ],
+    "total_rows": [
+      "{} SKU-week observations"
+    ],
+    "stockout_rate_pct": [
+      "{}% stockout rate"
+    ],
+    "leaky_obs_wmape_pct": [
+      "{}% observed WMAPE under leaky K-fold"
+    ],
+    "naive_obs_wmape_pct": [
+      "{}% observed WMAPE under naive rolling"
+    ],
+    "naive_true_wmape_pct": [
+      "{}% true rolling WMAPE"
+    ],
+    "naive_true_bias_pct": [
+      "{}% under-forecasting bias"
+    ],
+    "aware_obs_wmape_pct": [
+      "{}% observed WMAPE under censorship-aware"
+    ],
+    "aware_true_wmape_pct": [
+      "{}% true WMAPE under censorship-aware"
+    ],
+    "aware_true_bias_pct": [
+      "{}% residual bias"
+    ],
+    "leakage_ratio": [
+      "{}x error understatement"
+    ],
+    "obs_paradox_pp": [
+      "+{} pp observed-sales penalty"
+    ],
+    "true_improve_pp": [
+      "-{} pp true WMAPE reduction"
+    ],
+    "recovered_units": [
+      "{} recovered under-forecasted units"
+    ],
+    "stockout_leaky_obs_wmape": [
+      "{}% observed WMAPE on stockout weeks"
+    ],
+    "stockout_naive_true_wmape": [
+      "{}% true WMAPE on stockout weeks"
+    ],
+    "stockout_aware_true_wmape": [
+      "{}% censorship-aware WMAPE on stockout weeks"
+    ],
+    "post_shift_naive_bias": [
+      "{}% post-shift bias"
+    ],
+    "sev070_naive_true_wmape": [
+      "{}% naive WMAPE at 0.70 cap"
+    ],
+    "sev070_aware_true_wmape": [
+      "{}% censorship-aware WMAPE at 0.70 cap"
+    ]
+  },
+  "checked_documents": [
+    "README.md",
+    "CHANGELOG.md",
+    "docs/adr/ADR-001-rolling-origin-and-regime-sliced-wmape.md",
+    "docs/adr/ADR-002-stockout-censorship-imputation-and-eval-paradox.md",
+    "docs/adr/ADR-003-offline-demand-simulator-boundary.md"
+  ],
+  "note": "Every value is produced by running the test suite and deterministic experiments."
+}
