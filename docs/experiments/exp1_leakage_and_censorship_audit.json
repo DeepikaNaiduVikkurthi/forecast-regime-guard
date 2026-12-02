@@ -1,0 +1,38 @@
+{
+  "experiment": "exp1_leakage_and_censorship_audit",
+  "seed": 42,
+  "num_skus": 24,
+  "num_weeks": 156,
+  "total_rows": 3744,
+  "stockout_rate_pct": 27.16,
+  "leakage_understatement_ratio": 3.77,
+  "observed_wmape_paradox_delta_pp": 0.83,
+  "true_wmape_improvement_pp": 2.39,
+  "recovered_underforecast_units": 29425.9,
+  "modes": {
+    "leaky_kfold_eval": {
+      "sku_weeks": 2304,
+      "observed_wmape_pct": 3.85,
+      "true_wmape_pct": 8.63,
+      "true_rmse": 52.46,
+      "true_bias_pct": -5.44,
+      "underforecast_units": 58780.0
+    },
+    "naive_rolling_censored": {
+      "sku_weeks": 2304,
+      "observed_wmape_pct": 10.08,
+      "true_wmape_pct": 14.53,
+      "true_rmse": 72.59,
+      "true_bias_pct": -9.66,
+      "underforecast_units": 101029.8
+    },
+    "censorship_aware_rolling": {
+      "sku_weeks": 2304,
+      "observed_wmape_pct": 10.91,
+      "true_wmape_pct": 12.14,
+      "true_rmse": 59.46,
+      "true_bias_pct": -5.0,
+      "underforecast_units": 71603.9
+    }
+  }
+}
