@@ -91,7 +91,8 @@ class TestForecasterAndSimulator(unittest.TestCase):
 
 
     def test_solve_linear_system_handles_3x3_identity(self) -> None:
-        x = solve_linear_system([[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]], [4.0, 5.0, 6.0])
+        eye = [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]]
+        x = solve_linear_system(eye, [4.0, 5.0, 6.0])
         self.assertEqual(x, [4.0, 5.0, 6.0])
 
     def test_predict_row_floors_negative_predictions_at_one(self) -> None:
